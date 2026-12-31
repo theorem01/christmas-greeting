@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Break 2026</title>
+<meta name="claude:search" content="An interactive New Year experience: smash a glass 2026, pull the shards into a singularity, set off a big bang and discover a constellation made from your name. Drag to spin the 3D universe.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:inherit;margin:0}
+html,body{height:100%;overflow:hidden;background:#02030a;color:#eafcff;font:15px Unbounded,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#msg,#card,#start{position:fixed;left:0;right:0;text-align:center;padding:16px}
+#msg{top:env(safe-area-inset-top,0px);pointer-events:none;line-height:1.6;text-shadow:0 0 10px #000}
+#card{bottom:env(safe-area-inset-bottom,0px);pointer-events:none;text-shadow:0 0 10px #000;line-height:1.6}
+#card b{display:block;font-size:clamp(1.3rem,6vw,2.2rem);color:#ffd66b}
+#card button{pointer-events:auto;margin-top:10px}
+#start{inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;background:#02030a55}
+#go{animation:f 1s ease-in-out infinite alternate}@keyframes s{to{background-position:300%}}@keyframes f{to{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+h1{font-size:clamp(2.2rem,12vw,6rem);font-weight:800;line-height:1.1;background:linear-gradient(90deg,#7ef0ff,#ff5ca8,#ffd66b,#7ef0ff) 0/300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:s 4s linear infinite}
+input,button{font:inherit;padding:12px 20px;border-radius:6px;border:1px solid #7ef0ff;background:#02030a;color:inherit;text-align:center}
+button{background:#7ef0ff;color:#02030a;cursor:pointer}
+:focus-visible{outline:3px solid #ff5ca8}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c" aria-label="Interactive 3D sky"></canvas>
+<p id="msg" role="status"></p>
+<div id="card" hidden></div>
+<div id="start"><h1>Break<br>2026</h1><p>It’s had its turn. Finish it yourself.</p>
+<input id="name" placeholder="Your name" autocomplete="off" aria-label="Your name" maxlength="12"><button id="go">Give me the year</button></div>
+<script>
+const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),N=1500;
+const rnd=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,ac,stage=-1,cracks=[],shake=0,flash=0,charge=0,holding=false,yaw=0,pit=0,drag=null,scene=0,name='',links=null,stars=[],t=0,drone;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+size();addEventListener('resize',()=>{size();if(stage==0)aim(['2026'],true);if(stage==3)show()});
+const P=Array.from({length:N},()=>({x:0,y:0,z:0,vx:0,vy:0,vz:0,tx:0,ty:0,tz:0,h:rnd(175,215),s:rnd(1.5,3.5),r:rnd(0,6)}));
+
+function tone(f,d,v,type='sine',to,at=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
+function hiss(v,d,type,f){if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length)**3;const s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;l.type=type;l.frequency.value=f;g.gain.value=v;s.connect(l).connect(g).connect(ac.destination);s.start()}
+const chord=()=>[220,277,330,440,554,659].forEach((f,i)=>tone(f,3.5,.07,'triangle',0,i*.12));
+
+function aim(lines,snap){const o=document.createElement('canvas'),g=o.getContext('2d',{willReadFrequently:true}),w=o.width=Math.round(W),h=o.height=Math.round(H*.6);
+const font=s=>g.font='800 '+s+'px Unbounded,sans-serif';let fs=Math.min(h/(lines.length+.5),190);font(fs);const widest=Math.max(...lines.map(l=>g.measureText(l).width));if(widest>w*.9)fs*=w*.9/widest;font(fs);g.textAlign='center';g.textBaseline='middle';
+lines.forEach((l,i)=>g.fillText(l,w/2,h/2+(i-(lines.length-1)/2)*fs*1.15));
+const d=g.getImageData(0,0,w,h).data,pts=[];for(let y=0;y<h;y+=3)for(let X=0;X<w;X+=3)if(d[(y*w+X)*4+3]>128)pts.push([X-w/2,y-h/2]);
+if(!pts.length)return;pts.sort(()=>Math.random()-.5);
+P.forEach((p,i)=>{const q=pts[i%pts.length];p.tx=q[0]+rnd(-1,1);p.ty=q[1]+rnd(-1,1);p.tz=rnd(-14,14);if(snap){p.x=p.tx;p.y=p.ty;p.z=p.tz}})}
+
+function hit(px,py){const lines=[];for(let k=0;k<7;k++){let a=k*.9+rnd(0,.6),X=px,Y=py;const l=[[X,Y]];for(let j=0;j<5;j++){a+=rnd(-.5,.5);X+=Math.cos(a)*rnd(15,50);Y+=Math.sin(a)*rnd(15,50);l.push([X,Y])}lines.push(l)}
+cracks.push(...lines);shake=18;hiss(.6,.25,'highpass',2500);tone(rnd(1800,2600),.3,.08,'triangle');
+const left=5-cracks.length/7;if(left>0){$('msg').textContent=['One more!','It’s giving up','Harder','It’s cracking','Again'][left-1];return}
+stage=1;cracks=[];flash=1;shake=40;hiss(1,1.6,'highpass',900);tone(90,1.5,.5,'sine',30);
+for(const p of P){const k=rnd(3,16)/(Math.hypot(p.x,p.y)+40);p.vx=p.x*k+rnd(-3,3);p.vy=p.y*k+rnd(-3,3);p.vz=rnd(-10,10)}
+$('msg').textContent='2026 is in pieces. Drag to look around. Then press and HOLD still.'}
+
+function bang(){stage=3;flash=1.3;shake=45;hiss(1,2.5,'lowpass',700);tone(60,2.5,.6,'sine',25);chord();
+for(const p of P){const a=rnd(0,6.28),b=Math.acos(rnd(-1,1)),v=rnd(12,45);p.vx=v*Math.sin(b)*Math.cos(a);p.vy=v*Math.sin(b)*Math.sin(a);p.vz=v*Math.cos(b);p.h=rnd(0,360)}
+scene=0;setTimeout(show,700);for(let i=0;i<5;i++)setTimeout(()=>burst(rnd(0,W),rnd(0,H*.6)),i*180)}
+
+let E=[],warp=0,cur='',spin=0,fr=0;
+function burst(X,Y,quiet){const h=rnd(0,360),ring=Math.random()<.4;for(let i=0;i<70;i++){const a=i*.0898,v=ring?5:rnd(1,6);E.push({x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,l:1,d:.016,h:h+rnd(-20,20),s:2.5})}if(!quiet)hiss(.2,.8,'lowpass',1200)}
+function party(){for(let i=0;i<160;i++)E.push({x:rnd(0,W),y:rnd(-H,0),vx:rnd(-1,1),vy:rnd(2,5),g:.01,l:1,d:.003,h:rnd(0,360),c:1})}
+function bg(){fr++;warp*=.97;const v=calm?.0005:.002+warp*.06;x.lineWidth=1.5;
+for(const s of stars){const z=s[2];s[2]-=v;if(s[2]<.1){s[0]=rnd(-1,1);s[1]=rnd(-1,1);s[2]=1;continue}x.strokeStyle='rgba(190,210,255,'+(1-s[2]*.8)+')';x.beginPath();x.moveTo(W/2+s[0]*W*.3/z,H/2+s[1]*H*.3/z);x.lineTo(W/2+s[0]*W*.3/s[2]+1,H/2+s[1]*H*.3/s[2]+1);x.stroke()}
+x.globalCompositeOperation='lighter';x.lineWidth=36;
+for(let j=0;j<3;j++){x.strokeStyle=`hsla(${150+j*70+Math.sin(t*.3)*30},90%,55%,.045)`;x.beginPath();for(let X=0;X<=W+40;X+=40){const Y=H*(.2+j*.07)+Math.sin(X*.008+t*(.5+j*.2)+j)*45;X?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}
+if(!calm){if(Math.random()<.015)E.push({x:rnd(0,W),y:rnd(0,H*.4),vx:14,vy:5,g:0,l:1,d:.025,h:200,tail:1});if(stage==3&&fr%45==0)burst(rnd(W*.1,W*.9),rnd(H*.12,H*.5),fr%90)}
+x.lineWidth=2;E=E.filter(e=>{e.x+=e.vx;e.y+=e.vy;e.vy+=e.g;if(!e.tail)e.vx*=.975;e.l-=e.d;const col=`hsla(${e.h},100%,68%,${Math.max(0,Math.min(1,e.l*1.5))})`;x.fillStyle=x.strokeStyle=col;if(e.c)x.fillRect(e.x,e.y,9*Math.abs(Math.cos(t*6+e.h)),5);else if(e.tail){x.beginPath();x.moveTo(e.x,e.y);x.lineTo(e.x-e.vx*5,e.y-e.vy*5);x.stroke()}else x.fillRect(e.x,e.y,e.s,e.s);return e.l>0&&e.y<H+10})}
+function shape(k){const R=Math.min(W,H)*.3,base={galaxy:255,heart:340,globe:170,dna:110}[k];P.forEach((p,i)=>{let a=rnd(0,6.283),q,u=i/N;
+if(k=='galaxy'){const r=Math.random()**.7;a=i%3*2.094+r*5+rnd(-.25,.25);q=[Math.cos(a)*r*1.5,Math.sin(a)*r*.55+rnd(-.05,.05),Math.sin(a)*r*1.2]}
+if(k=='heart'){const s=rnd(.8,1)/16;q=[16*Math.sin(a)**3*s,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*s,rnd(-.18,.18)]}
+if(k=='globe'){const b=Math.acos(rnd(-1,1));q=[Math.sin(b)*Math.cos(a),Math.cos(b),Math.sin(b)*Math.sin(a)]}
+if(k=='dna'){const rung=i%4==0,w=rung?Math.floor(u*24)/24:u,m=rung?rnd(-1,1):i%2*2-1;a=w*16;q=[Math.cos(a)*.5*m,(w-.5)*2.4,Math.sin(a)*.5*m]}
+p.tx=q[0]*R;p.ty=q[1]*R;p.tz=q[2]*R;p.h=base+rnd(-25,25)})}
+function show(){links=null;cur='';const card=$('card');card.hidden=false;$('msg').textContent='';
+const S=[['2027','Here it comes.'],['galaxy','A whole galaxy of chances.'],['HAPPY|NEW YEAR','To you and yours.'],['heart','For the people you love.'],['globe','One world, one new year.'],['dna','Same you, upgraded.'],[name.toUpperCase(),'Look who made it.']];
+if(scene<7){const[k,line]=S[scene];if(['galaxy','heart','globe','dna'].includes(k)){cur=k;shape(k)}else{aim(k.split('|'));P.forEach(p=>p.h=rnd(0,60)+scene*50)}card.innerHTML='<p></p>';card.firstChild.textContent=line+' Tap for the next surprise.';return}
+let s=seed;
+const r=()=>{s=Math.imul(s^s>>>15,2246822519)^Math.imul(s^s>>>13,3266489917);return((s^=s>>>16)>>>0)/4294967296},one=a=>a[r()*a.length|0];
+const title='The '+one(['Fearless','Patient','Wild','Golden','Quiet','Electric','Stubborn','Lucky','Curious','Unbothered'])+' '+one(['Tiger','Falcon','Whale','Fox','Elephant','Dragon','Owl','Panda','Peacock','Turtle']);
+const R=Math.min(W,H)*.28,form=r()*3|0,V=Array.from({length:9},(_,i)=>{const a=i*(form==1?.75:2.4)+r()*.6,d=form==1?.5+r()*.7:.3+i/10;return form?[Math.cos(a)*d*R,Math.sin(a)*d*R,(r()-.5)*R]:[(i/8-.5)*R*2.2,(r()-.5)*R*1.8,(r()-.5)*R]});
+links=V;P.forEach((p,i)=>{if(i<900){const j=i%8,u=Math.random(),node=i<360,v=V[i%9];
+if(node){p.tx=v[0]+rnd(-6,6);p.ty=v[1]+rnd(-6,6);p.tz=v[2]+rnd(-6,6);p.h=48}else{[p.tx,p.ty,p.tz]=V[j].map((a,k)=>a+(V[j+1][k]-a)*u);p.h=190}}
+else{p.tx=rnd(-W,W);p.ty=rnd(-H,H);p.tz=rnd(-500,500);p.h=rnd(190,300)}});
+card.innerHTML='<p>Your constellation for 2027</p><b></b><p></p><button>Break it again</button>';
+card.querySelector('b').textContent=title;card.children[2].textContent='Your power this year: '+power+'.';card.querySelector('button').onclick=reset;chord();party()}
+
+const POW=['starting before you feel ready','making strangers into friends','finishing what you begin','laughing at bad days','asking the question nobody asks','staying calm when it counts','turning luck your way','showing up again tomorrow','making people feel at home','learning things ridiculously fast','saying no without guilt','finding good food anywhere','turning mistakes into stories','cheering others up without trying','spotting chances others miss','sleeping peacefully before big days','bouncing back twice as fast','keeping promises to yourself','being braver than you look','making ordinary days fun'];let power,seed;
+function newPower(){let last;try{last=localStorage.getItem('power')}catch(e){}const l=POW.filter(p=>p!==last);power=l[Math.random()*l.length|0];try{localStorage.setItem('power',power)}catch(e){}}
+function reset(){newPower();seed=Math.random()*4294967296|0;stage=0;cracks=[];charge=0;yaw=pit=0;links=null;E=[];cur='';$('card').hidden=true;P.forEach(p=>{p.vx=p.vy=p.vz=0;p.h=rnd(175,215)});aim(['2026'],true);$('msg').textContent='Tap the glass. Break it.'}
+
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0};holding=true};
+c.onpointermove=e=>{if(!drag)return;E.push({x:e.clientX,y:e.clientY,vx:rnd(-2,2),vy:rnd(-2,2),g:.05,l:1,d:.03,h:rnd(0,360),s:3});const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(stage>0){yaw+=dx*.006;pit+=dy*.004}};
+c.onpointerup=e=>{if(drag&&drag.moved<12){const r=c.getBoundingClientRect();if(stage==0)hit(e.clientX-r.left,e.clientY-r.top);else if(stage==3){burst(e.clientX-r.left,e.clientY-r.top);if(scene<7){scene++;tone(660,.6,.1,'triangle',990);show()}}}drag=null;holding=false};
+c.onpointercancel=()=>{drag=null;holding=false};
+$('go').onclick=async()=>{name=$('name').value.trim()||'Friend';try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+try{await Promise.race([document.fonts.load('800 100px Unbounded'),new Promise(r=>setTimeout(r,1500))])}catch(e){}$('start').hidden=true;reset();warp=1;tone(80,1.2,.15,'sawtooth',900)};
+stars=Array.from({length:260},()=>[rnd(-1,1),rnd(-1,1),rnd(.1,1)]);
+
+function frame(){t+=.016;x.globalCompositeOperation='source-over';x.fillStyle=stage<1?'#02030a':'rgba(2,3,10,.35)';x.fillRect(0,0,W,H);
+bg();
+if(stage==1&&holding&&drag&&drag.moved<25){charge+=.007;if(charge>.05)$('msg').textContent='Pulling '+Math.min(100,charge*100|0)+'%';if(charge%.08<.007)tone(80+charge*600,.2,.12,'sawtooth');shake=charge*14;if(charge>=1){charge=0;bang()}}else if(stage==1)charge=Math.max(0,charge-.02);
+spin=cur?spin+.012:Math.atan2(Math.sin(spin),Math.cos(spin))*.93;const m=cur=='heart'?1+.08*Math.max(0,Math.sin(t*6)):1;
+const ry=yaw+spin+(stage>0&&!cur?Math.sin(t*.4)*.35:0),cy=Math.cos(ry),sy=Math.sin(ry),cp=Math.cos(pit),sp=Math.sin(pit),k=calm?0:shake;shake*=.9;
+const ox=W/2+rnd(-k,k),oy=H*.47+rnd(-k,k);
+const proj=(a,b,d)=>{const X=a*cy-d*sy,Z=a*sy+d*cy,Y=b*cp-Z*sp,z=b*sp+Z*cp,f=700/Math.max(150,700+z);return[ox+X*f,oy+Y*f,f]};
+x.globalCompositeOperation='lighter';
+if(stage>=0)for(const p of P){if(stage==1){if(charge>0){const g=.002+charge*.02;p.vx-=p.x*g+p.z*.01;p.vy-=p.y*g;p.vz-=p.z*g-p.x*.01}p.vx*=.95;p.vy*=.95;p.vz*=.95;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz}
+if(stage==3){p.vx=(p.vx+(p.tx-p.x)*.006)*.9;p.vy=(p.vy+(p.ty-p.y)*.006)*.9;p.vz=(p.vz+(p.tz-p.z)*.006)*.9;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz}
+const[X,Y,f]=proj(p.x*m,p.y*m+(stage==0?Math.sin(t*2.5+p.x*.025)*5:0),p.z*m),s=p.s*f,a=p.r+(stage==1?t*3:0);
+x.fillStyle=`hsla(${p.h},100%,${65+25*Math.sin(t*3+p.r*4)}%,.85)`;
+if(stage<2){x.beginPath();x.moveTo(X+Math.cos(a)*s*1.8,Y+Math.sin(a)*s*1.8);x.lineTo(X+Math.cos(a+2.3)*s*1.8,Y+Math.sin(a+2.3)*s*1.8);x.lineTo(X+Math.cos(a+4)*s,Y+Math.sin(a+4)*s);x.fill()}else x.fillRect(X-s/2,Y-s/2,s,s)}
+x.lineWidth=1.5;if(links){x.strokeStyle='rgba(255,214,107,.25)';x.beginPath();links.forEach((v,i)=>{const[X,Y]=proj(...v);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()}
+x.strokeStyle='#fff';x.lineWidth=1.5;for(const l of cracks){x.beginPath();l.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()}
+if(flash>0){x.fillStyle=`rgba(255,255,255,${Math.min(1,flash)*(calm?.2:.8)})`;x.fillRect(0,0,W,H);flash-=.05}
+requestAnimationFrame(frame)}
+frame();
+</script></body></html>
