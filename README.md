@@ -1,2 +1,2 @@
-# christmas-greeting
-Interactive Christmas greeting webpage
+# new-year-greeting
+Interactive New Year greeting webpage
